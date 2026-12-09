@@ -41,7 +41,7 @@ public class Main {
     public static double calcularDesconto(double preco) {
 
         if (preco >= 500) {
-            return 20;
+            return 0;
         }
 
         if (preco >= 100) {
