@@ -1,4 +1,3 @@
-
 name: Pipeline CI
 
 on:
@@ -52,7 +51,13 @@ jobs:
         if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
         run: pip install anthropic
 
-      - name: Agente de IA investiga a falha
+      - name: Configurar identidade do git
+        if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
+        run: |
+          git config user.name "agente-ia[bot]"
+          git config user.email "agente-ia@users.noreply.github.com"
+
+      - name: Agente de IA corrige a falha
         id: ai
         if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
         env:
@@ -76,8 +81,8 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: '## Análise do agente de IA\n\n' + analise +
-                    '\n\n---\n*Esta é uma sugestão automática. Revise e valide a correção antes do merge.*'
+              body: '## Correção feita pelo agente de IA\n\n' + analise +
+                    '\n\n---\n*O agente fez commit desta correção na branch do PR. Revise o diff antes de aprovar o merge.*'
             });
 
       - name: Bloquear merge enquanto houver falhas
@@ -85,4 +90,3 @@ jobs:
         run: |
           echo "Os testes continuam falhando."
           exit 1
-
