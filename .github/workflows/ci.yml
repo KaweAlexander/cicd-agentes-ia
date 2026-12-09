@@ -8,7 +8,7 @@ on:
     branches: ["main"]
 
 permissions:
-  contents: read
+  contents: write
   issues: write
   pull-requests: write
 jobs:
@@ -18,6 +18,10 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -54,6 +58,11 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python scripts/ai_agent.py
 
+      - name: Validar correção do agente
+        id: final_tests
+        if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
+        run: mvn -B test
+
       - name: Publicar sugestão da IA no Pull Request
         if: steps.ai.outcome == 'success'
         uses: actions/github-script@v7
@@ -71,7 +80,7 @@ jobs:
             });
 
       - name: Bloquear merge enquanto houver falhas
-        if: always() && steps.tests.outcome == 'failure'
+        if: always() && steps.tests.outcome == 'failure' && (github.event_name != 'pull_request' || steps.final_tests.outcome != 'success')
         run: |
-          echo "Os testes falharam. Corrija o problema antes do merge."
+          echo "Os testes continuam falhando."
           exit 1
