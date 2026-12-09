@@ -177,26 +177,6 @@ def run_tests(test_class: str = "") -> str:
     saida = (r.stdout + r.stderr)
     return _cortar(f"exit code: {r.returncode}\n" + saida[-MAX_SAIDA:])
 
-
-FERRAMENTAS = {
-    "list_files": list_files,
-    "read_file": read_file,
-    "search_code": search_code,
-    "run_tests": run_tests,
-    "write_file": write_file,
-    "git_commit": git_commit,
-}
-
-
-def executar_ferramenta(nome: str, args: dict) -> str:
-    fn = FERRAMENTAS.get(nome)
-    if fn is None:
-        return f"ferramenta desconhecida: {nome}"
-    try:
-        return fn(**args)
-    except Exception as e:  # erro vira observacao para o modelo, nao derruba o agente
-        return f"erro: {e}"
-
 def write_file(path: str, content: str) -> str:
     """Cria ou sobrescreve um arquivo dentro do repositório."""
     p = _seguro(path)
@@ -249,6 +229,27 @@ def git_commit(message: str = "fix: correcao automatica pelo agente de IA") -> s
     return f"Commit e push realizados na branch {branch}."
 
 
+
+
+
+FERRAMENTAS = {
+    "list_files": list_files,
+    "read_file": read_file,
+    "search_code": search_code,
+    "run_tests": run_tests,
+    "write_file": write_file,
+    "git_commit": git_commit,
+}
+
+
+def executar_ferramenta(nome: str, args: dict) -> str:
+    fn = FERRAMENTAS.get(nome)
+    if fn is None:
+        return f"ferramenta desconhecida: {nome}"
+    try:
+        return fn(**args)
+    except Exception as e:  # erro vira observacao para o modelo, nao derruba o agente
+        return f"erro: {e}"
 
 def main() -> None:
     if not os.environ.get("ANTHROPIC_API_KEY"):

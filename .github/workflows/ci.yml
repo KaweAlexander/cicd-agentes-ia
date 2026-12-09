@@ -11,6 +11,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,8 +20,8 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           persist-credentials: true
 
       - name: Configurar Java
@@ -60,7 +61,7 @@ jobs:
 
       - name: Validar correção do agente
         id: final_tests
-        if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
+        if: always() && steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
         run: mvn -B test
 
       - name: Publicar sugestão da IA no Pull Request
@@ -84,3 +85,4 @@ jobs:
         run: |
           echo "Os testes continuam falhando."
           exit 1
+
