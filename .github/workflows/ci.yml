@@ -43,12 +43,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Analisar falhas com IA
+      - name: Instalar SDK da Anthropic
+        if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
+        run: pip install anthropic
+
+      - name: Agente de IA investiga a falha
         id: ai
         if: steps.tests.outcome == 'failure' && github.event_name == 'pull_request'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python scripts/ai_review.py
+        run: python scripts/ai_agent.py
 
       - name: Publicar sugestão da IA no Pull Request
         if: steps.ai.outcome == 'success'
