@@ -42,3 +42,7 @@ build/
 # Arquivos temporários do Python
 __pycache__/
 *.pyc
+
+# Arquivos gerados pelo pipeline de IA
+test-results/
+ai-review.md
